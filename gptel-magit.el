@@ -114,7 +114,13 @@ Respects configured model/backend options."
   (declare (indent 1))
   (let* ((gptel-backend (or gptel-magit-backend gptel-backend))
          (gptel-model (or gptel-magit-model gptel-model)))
-    (apply #'gptel-request args)))
+    ;; Use defaults instead of whatever the user has changed to interactively.
+    ;; See https://github.com/karthink/gptel/discussions/1365.
+    (if (gptel-get-preset 'gptel-default)
+        (gptel-with-preset 'gptel-default
+          (apply #'gptel-request args))
+      ;; Ensure compatibility with older versions of gptel.
+      (apply #'gptel-request args))))
 
 (defun gptel-magit--generate (callback)
   "Generate a commit message for current magit repo.
